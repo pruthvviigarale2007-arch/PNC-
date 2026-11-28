@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   CheckSquare,
   Crown,
   Dumbbell,
+  Eye,
   Flame,
   Loader2,
   Repeat,
@@ -17,6 +18,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import {
   DEFAULT_LEVEL_THRESHOLDS,
   fetchProfileReportStats,
+  resolveProfileLevel,
   type ProfileReportStats,
 } from "@/lib/levels";
 import type { ProfileAchievementLevel } from "@/types/database";
@@ -47,6 +49,17 @@ export function ProfileReportModal({
   const { user, profile } = useAuth();
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState<ProfileReportStats | null>(null);
+  const [previewLevel, setPreviewLevel] = useState<ProfileAchievementLevel | null>(
+    null
+  );
+  const [cardHovered, setCardHovered] = useState(false);
+  const [tiltStyle, setTiltStyle] = useState<{
+    rx: number;
+    ry: number;
+    sx: number;
+    sy: number;
+  }>({ rx: 0, ry: 0, sx: 50, sy: 50 });
+  const cardRef = useRef<HTMLDivElement | null>(null);
 
   const loadStats = useCallback(async () => {
     if (!user) return;
@@ -59,8 +72,34 @@ export function ProfileReportModal({
   useEffect(() => {
     if (open) {
       void loadStats();
+    } else {
+      setPreviewLevel(null);
+      setCardHovered(false);
+      setTiltStyle({ rx: 0, ry: 0, sx: 50, sy: 50 });
     }
   }, [open, loadStats]);
+
+  const handleCardMouseMove = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      const el = cardRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const px = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1);
+      const py = Math.min(Math.max((e.clientY - rect.top) / rect.height, 0), 1);
+      setTiltStyle({
+        rx: Number(((0.5 - py) * 5).toFixed(2)),
+        ry: Number(((px - 0.5) * 6).toFixed(2)),
+        sx: Math.round(px * 100),
+        sy: Math.round(py * 100),
+      });
+    },
+    []
+  );
+
+  const handleCardMouseLeave = useCallback(() => {
+    setCardHovered(false);
+    setTiltStyle({ rx: 0, ry: 0, sx: 50, sy: 50 });
+  }, []);
 
   // Prevent background scrolling & close on Escape
   useEffect(() => {
@@ -151,28 +190,67 @@ export function ProfileReportModal({
 
   if (!open) return null;
 
-  const level: ProfileAchievementLevel =
+  const actualLevel: ProfileAchievementLevel =
     stats?.levelProgress.currentLevel || "BEGINNER";
+  const level: ProfileAchievementLevel = previewLevel || actualLevel;
+  const isPreviewing = previewLevel !== null && previewLevel !== actualLevel;
   const palette = LEVEL_PALETTES[level];
+
+  const previewThreshold = DEFAULT_LEVEL_THRESHOLDS.find((t) => t.level === level);
+  const displayedProgress =
+    isPreviewing && previewThreshold
+      ? resolveProfileLevel(
+          Math.min(
+            100,
+            Math.round((previewThreshold.minScore + previewThreshold.maxScore) / 2)
+          )
+        )
+      : stats?.levelProgress ?? resolveProfileLevel(0);
 
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-md sm:p-6"
+      style={{ perspective: "1200px" }}
       onClick={onClose}
     >
       <div
+        ref={cardRef}
         role="dialog"
         aria-modal="true"
         aria-label="PNC Achievement Report Card"
         onClick={(e) => e.stopPropagation()}
+        onMouseEnter={() => setCardHovered(true)}
+        onMouseMove={handleCardMouseMove}
+        onMouseLeave={handleCardMouseLeave}
+        style={{
+          transform: cardHovered
+            ? `rotateX(${tiltStyle.rx}deg) rotateY(${tiltStyle.ry}deg) translateY(-3px) scale(1.01)`
+            : "rotateX(0deg) rotateY(0deg) translateY(0px) scale(1)",
+        }}
         className={cn(
-          "pnc-animate-modal relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-lg border text-white",
+          "pnc-animate-modal pnc-card-interactive relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-lg border text-white",
           palette.cardBgClass,
-          palette.borderClass
+          palette.borderClass,
+          palette.hoverBorderClass
         )}
       >
-        {/* Continuous Level-Specific Edge Flame Animation */}
-        <FlameAnimation level={level} mode="full" active={open} />
+        {/* Dynamic Cursor Spotlight Glow on Card Hover */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 transition-opacity duration-300"
+          style={{
+            opacity: cardHovered ? 1 : 0,
+            background: `radial-gradient(420px circle at ${tiltStyle.sx}% ${tiltStyle.sy}%, ${palette.spotlightColor}, transparent 70%)`,
+          }}
+        />
+
+        {/* Continuous Level-Specific Edge Flame Animation (intensifies on hover) */}
+        <FlameAnimation
+          level={level}
+          mode="full"
+          active={open}
+          hovered={cardHovered}
+        />
 
         {/* Content Layer */}
         <div className="relative z-10 space-y-5 p-5 sm:p-7">
@@ -196,9 +274,17 @@ export function ProfileReportModal({
                     {displayName}
                   </h2>
                   <AchievementLevelBadge level={level} />
+                  {isPreviewing && (
+                    <span className="inline-flex items-center gap-1 rounded border border-amber-400/40 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] text-amber-200">
+                      <Eye className="h-3 w-3" />
+                      Preview Mode
+                    </span>
+                  )}
                 </div>
                 <p className="mt-1 text-xs text-white/65">
-                  PNC Personal Achievement Report Card
+                  {isPreviewing
+                    ? `Previewing ${level} flame theme (actual rank: ${actualLevel})`
+                    : "PNC Personal Achievement Report Card · Hover card for 3D flame glow"}
                 </p>
               </div>
             </div>
@@ -238,18 +324,18 @@ export function ProfileReportModal({
               <div className="grid gap-4 sm:grid-cols-12 sm:items-center">
                 <div className="sm:col-span-5">
                   <DisciplineProgress
-                    score={stats.disciplineScore}
+                    score={displayedProgress.score}
                     streak={stats.disciplineStreak}
                     level={level}
                   />
                 </div>
                 <div className="sm:col-span-7">
-                  <LevelProgressBar summary={stats.levelProgress} />
+                  <LevelProgressBar summary={displayedProgress} />
                 </div>
               </div>
 
               {/* Maximum Level Indicator for LEGEND */}
-              {stats.levelProgress.isMaxLevel && (
+              {displayedProgress.isMaxLevel && (
                 <div className="flex items-center justify-between rounded-md border border-red-400/40 bg-red-500/15 px-3.5 py-2.5 text-xs text-red-100">
                   <div className="flex items-center gap-2">
                     <Crown className="h-4 w-4 text-red-300" />
@@ -332,6 +418,38 @@ export function ProfileReportModal({
                   <p className="font-mono text-[10px] text-white/55">
                     Consecutive streak
                   </p>
+                </div>
+              </div>
+
+              {/* Tier Preview Switcher */}
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-white/10 bg-black/35 px-3 py-2">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-white/60">
+                  Preview Tier Effects
+                </span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {DEFAULT_LEVEL_THRESHOLDS.map((cfg) => {
+                    const tier = cfg.level;
+                    const active = level === tier;
+                    const isOwn = actualLevel === tier;
+                    return (
+                      <button
+                        key={tier}
+                        type="button"
+                        onClick={() =>
+                          setPreviewLevel(tier === actualLevel ? null : tier)
+                        }
+                        className={cn(
+                          "rounded px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors",
+                          active
+                            ? "bg-white text-black"
+                            : "border border-white/15 bg-white/5 text-white/75 hover:bg-white/15 hover:text-white"
+                        )}
+                      >
+                        {tier}
+                        {isOwn ? " (You)" : ""}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 

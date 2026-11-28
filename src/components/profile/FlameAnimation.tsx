@@ -6,13 +6,16 @@ interface FlameAnimationProps {
   level: ProfileAchievementLevel;
   mode?: "mini" | "full";
   active?: boolean;
+  hovered?: boolean;
   className?: string;
 }
 
 interface LevelPalette {
   borderClass: string;
+  hoverBorderClass: string;
   cardBgClass: string;
   auraStyle: string;
+  spotlightColor: string;
   outerFlame: string;
   innerFlame: string;
   emberColor: string;
@@ -21,8 +24,10 @@ interface LevelPalette {
 export const LEVEL_PALETTES: Record<ProfileAchievementLevel, LevelPalette> = {
   BEGINNER: {
     borderClass: "border-slate-300/25 shadow-[0_0_18px_-8px_rgba(226,232,240,0.2)]",
+    hoverBorderClass: "hover:border-slate-200/45 hover:shadow-[0_0_28px_-4px_rgba(226,232,240,0.35)]",
     cardBgClass: "bg-gradient-to-b from-[#15171c] to-[#0e1014]",
     auraStyle: "radial-gradient(circle at 50% 0%, rgba(226,232,240,0.08), transparent 65%)",
+    spotlightColor: "rgba(226, 232, 240, 0.12)",
     outerFlame: "transparent",
     innerFlame: "transparent",
     emberColor: "#e2e8f0",
@@ -30,9 +35,12 @@ export const LEVEL_PALETTES: Record<ProfileAchievementLevel, LevelPalette> = {
   WARRIOR: {
     borderClass:
       "border-blue-500/60 shadow-[0_0_28px_-4px_rgba(59,130,246,0.45)]",
+    hoverBorderClass:
+      "hover:border-blue-400/85 hover:shadow-[0_0_46px_0px_rgba(59,130,246,0.7)]",
     cardBgClass: "bg-gradient-to-b from-[#0a1633] via-[#070f24] to-[#050a18]",
     auraStyle:
       "radial-gradient(circle at 50% 100%, rgba(37,99,235,0.28), transparent 65%), radial-gradient(circle at 50% 0%, rgba(96,165,250,0.18), transparent 60%)",
+    spotlightColor: "rgba(59, 130, 246, 0.22)",
     outerFlame: "#2563eb",
     innerFlame: "#60a5fa",
     emberColor: "#93c5fd",
@@ -40,9 +48,12 @@ export const LEVEL_PALETTES: Record<ProfileAchievementLevel, LevelPalette> = {
   ELITE: {
     borderClass:
       "border-emerald-500/65 shadow-[0_0_32px_-4px_rgba(16,185,129,0.5)]",
+    hoverBorderClass:
+      "hover:border-emerald-400/90 hover:shadow-[0_0_50px_0px_rgba(16,185,129,0.75)]",
     cardBgClass: "bg-gradient-to-b from-[#062116] via-[#04150e] to-[#030d09]",
     auraStyle:
       "radial-gradient(circle at 50% 100%, rgba(16,185,129,0.3), transparent 65%), radial-gradient(circle at 50% 0%, rgba(52,211,153,0.22), transparent 60%)",
+    spotlightColor: "rgba(16, 185, 129, 0.24)",
     outerFlame: "#059669",
     innerFlame: "#34d399",
     emberColor: "#6ee7b7",
@@ -50,9 +61,12 @@ export const LEVEL_PALETTES: Record<ProfileAchievementLevel, LevelPalette> = {
   LEGEND: {
     borderClass:
       "border-red-500/75 shadow-[0_0_42px_-2px_rgba(239,68,68,0.65)]",
+    hoverBorderClass:
+      "hover:border-red-400 hover:shadow-[0_0_64px_2px_rgba(239,68,68,0.88)]",
     cardBgClass: "bg-gradient-to-b from-[#28080d] via-[#170508] to-[#0d0305]",
     auraStyle:
       "radial-gradient(circle at 50% 100%, rgba(220,38,38,0.38), transparent 68%), radial-gradient(circle at 50% 0%, rgba(248,113,113,0.28), transparent 60%)",
+    spotlightColor: "rgba(239, 68, 68, 0.28)",
     outerFlame: "#dc2626",
     innerFlame: "#fb923c",
     emberColor: "#fca5a5",
@@ -79,6 +93,7 @@ export function FlameAnimation({
   level,
   mode = "full",
   active = true,
+  hovered = false,
   className,
 }: FlameAnimationProps) {
   const palette = LEVEL_PALETTES[level];
@@ -95,7 +110,8 @@ export function FlameAnimation({
     <div
       aria-hidden="true"
       className={cn(
-        "pointer-events-none absolute inset-0 overflow-hidden rounded-lg",
+        "pointer-events-none absolute inset-0 overflow-hidden rounded-lg transition-all duration-300",
+        hovered ? "scale-[1.015] brightness-125" : "scale-100 brightness-100",
         className
       )}
     >

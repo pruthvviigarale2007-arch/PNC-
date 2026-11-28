@@ -71,8 +71,9 @@ describe("FlameAnimation & Badge visual tiers", () => {
     const { container: eli } = render(<FlameAnimation level="ELITE" />);
     expect(eli.querySelectorAll("svg").length).toBe(2);
 
-    const { container: leg } = render(<FlameAnimation level="LEGEND" />);
+    const { container: leg } = render(<FlameAnimation level="LEGEND" hovered />);
     expect(leg.querySelectorAll("svg").length).toBe(2);
+    expect(leg.firstElementChild?.className).toContain("brightness-125");
   });
 
   it("displays max-level indicator for LEGEND in LevelProgressBar", () => {

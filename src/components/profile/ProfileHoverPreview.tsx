@@ -25,12 +25,12 @@ export function ProfileHoverPreview({
     <div
       role="tooltip"
       className={cn(
-        "pointer-events-none absolute bottom-full left-0 z-50 mb-2 hidden w-56 overflow-hidden rounded-lg border p-3 text-white shadow-2xl transition-all duration-150 lg:block",
+        "pnc-animate-hover-preview pnc-card-interactive pointer-events-none absolute bottom-full left-0 z-50 mb-2 hidden w-60 overflow-hidden rounded-lg border p-3 text-white shadow-2xl lg:block",
         palette.cardBgClass,
         palette.borderClass
       )}
     >
-      <FlameAnimation level={level} mode="mini" active={visible} />
+      <FlameAnimation level={level} mode="mini" active={visible} hovered={visible} />
 
       <div className="relative z-10 flex items-center gap-2.5">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-md border border-white/15 bg-black/40 text-xs font-semibold text-white">
