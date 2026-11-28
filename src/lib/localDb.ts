@@ -151,6 +151,72 @@ const SEED_ACHIEVEMENTS: Achievement[] = [
   },
 ];
 
+const SEED_DUO_ACHIEVEMENTS = [
+  {
+    id: "duo-ach-1",
+    slug: "first_challenge_together",
+    title: "First Challenge Together",
+    description: "Accept and start your first Duo Challenge with a friend.",
+    criteria_type: "challenges_started",
+    criteria_value: 1,
+    sort_order: 1,
+  },
+  {
+    id: "duo-ach-2",
+    slug: "days_7_together",
+    title: "7 Days Together",
+    description: "Both participants log 7 cumulative active check-in days.",
+    criteria_type: "both_active_days",
+    criteria_value: 7,
+    sort_order: 2,
+  },
+  {
+    id: "duo-ach-3",
+    slug: "streak_15_days",
+    title: "15-Day Streak",
+    description: "Reach a 15-day verified streak during Duo Challenges.",
+    criteria_type: "max_streak_days",
+    criteria_value: 15,
+    sort_order: 3,
+  },
+  {
+    id: "duo-ach-4",
+    slug: "challenge_30_completed",
+    title: "30-Day Challenge Completed",
+    description: "Complete a 30+ day Duo Challenge cleanly.",
+    criteria_type: "challenges_30_completed",
+    criteria_value: 1,
+    sort_order: 4,
+  },
+  {
+    id: "duo-ach-5",
+    slug: "both_completed_day",
+    title: "Both Participants Completed",
+    description: "Achieve a shared day where both partners hit 100% targets.",
+    criteria_type: "both_completed_days",
+    criteria_value: 1,
+    sort_order: 5,
+  },
+  {
+    id: "duo-ach-6",
+    slug: "transformation_90_duo",
+    title: "90-Day Transformation Completed",
+    description: "Finish a full 90-Day Duo Transformation Challenge.",
+    criteria_type: "challenges_90_completed",
+    criteria_value: 1,
+    sort_order: 6,
+  },
+  {
+    id: "duo-ach-7",
+    slug: "challenge_champion",
+    title: "Challenge Champion",
+    description: "Finish in 1st place on a completed competitive Duo Challenge.",
+    criteria_type: "challenges_won",
+    criteria_value: 1,
+    sort_order: 7,
+  },
+];
+
 function genUUID(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
     return crypto.randomUUID();
@@ -166,6 +232,9 @@ function readTable(table: string): Row[] {
   if (table === "achievements") {
     return SEED_ACHIEVEMENTS as unknown as Row[];
   }
+  if (table === "duo_achievements") {
+    return SEED_DUO_ACHIEVEMENTS as unknown as Row[];
+  }
   try {
     const raw = localStorage.getItem(`${DB_PREFIX}${table}`);
     if (!raw) return [];
@@ -177,7 +246,7 @@ function readTable(table: string): Row[] {
 }
 
 function writeTable(table: string, rows: Row[]) {
-  if (table === "achievements") return;
+  if (table === "achievements" || table === "duo_achievements") return;
   localStorage.setItem(`${DB_PREFIX}${table}`, JSON.stringify(rows));
 }
 
@@ -505,6 +574,113 @@ function withDefaults(table: string, input: Row): Row {
     case "user_level_history":
       return {
         achieved_at: now,
+        ...base,
+      };
+    case "duo_public_profiles":
+      return {
+        display_name: "",
+        avatar_url: null,
+        achievement_level: "BEGINNER",
+        updated_at: now,
+        ...base,
+      };
+    case "duo_friendships":
+      return {
+        status: "pending",
+        invite_code_used: null,
+        accepted_at: null,
+        updated_at: now,
+        ...base,
+      };
+    case "duo_privacy_settings":
+      return {
+        share_discipline_score: true,
+        share_habits: true,
+        share_workouts: true,
+        share_goals: true,
+        share_checkins: true,
+        share_streak: true,
+        updated_at: now,
+        ...base,
+      };
+    case "duo_notification_preferences":
+      return {
+        friend_requests: true,
+        challenge_invitations: true,
+        challenge_acceptance: true,
+        daily_checkin_reminders: true,
+        friend_target_completed: true,
+        new_achievements: true,
+        challenge_completion: true,
+        updated_at: now,
+        ...base,
+      };
+    case "duo_challenges":
+      return {
+        description: "",
+        daily_targets: [],
+        weekly_targets: [],
+        completion_criteria: "competitive",
+        status: "pending_acceptance",
+        creator_accepted: true,
+        partner_accepted: false,
+        accepted_at: null,
+        completed_at: null,
+        updated_at: now,
+        ...base,
+      };
+    case "duo_daily_checkins":
+      return {
+        targets_completed: [],
+        workout_completed: false,
+        learning_progress: "",
+        reflection: "",
+        motivational_message: "",
+        habits_completed_count: 0,
+        tasks_completed_count: 0,
+        discipline_score: 0,
+        streak_days: 0,
+        edited_count: 0,
+        updated_at: now,
+        ...base,
+      };
+    case "duo_checkin_audit_logs":
+      return {
+        previous_status: null,
+        previous_reflection: null,
+        new_reflection: null,
+        edit_reason: "Correction within edit window",
+        edited_at: now,
+        ...base,
+      };
+    case "duo_daily_activity_snapshots":
+      return {
+        habits_completed: 0,
+        habits_scheduled: 0,
+        tasks_completed: 0,
+        workouts_completed: 0,
+        journal_logged: false,
+        weekly_goals_completed: 0,
+        weekly_goals_total: 0,
+        monthly_goals_completed: 0,
+        monthly_goals_total: 0,
+        challenge_90d_pct: 0,
+        discipline_score: 0,
+        streak_days: 0,
+        updated_at: now,
+        ...base,
+      };
+    case "duo_notifications":
+      return {
+        related_user_id: null,
+        challenge_id: null,
+        read: false,
+        ...base,
+      };
+    case "duo_user_achievements":
+      return {
+        challenge_id: null,
+        unlocked_at: now,
         ...base,
       };
     default:

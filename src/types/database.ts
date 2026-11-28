@@ -65,6 +65,7 @@ export interface Profile {
   id: string;
   email: string | null;
   full_name: string;
+  pnc_username?: string | null;
   avatar_url: string | null;
   age: number | null;
   main_goal: string;
@@ -607,4 +608,225 @@ export interface UserLevelHistory {
   new_level: ProfileAchievementLevel;
   score_at_change: number;
   achieved_at: string;
+}
+
+export type DuoFriendshipStatus =
+  | "pending"
+  | "accepted"
+  | "rejected"
+  | "cancelled";
+
+export type DuoChallengeCategory =
+  | "Discipline"
+  | "Fitness"
+  | "Gym"
+  | "Reading"
+  | "Learning"
+  | "Productivity"
+  | "Early wake-up"
+  | "No Zero Days"
+  | "Custom";
+
+export type DuoChallengeTemplateKey =
+  | "21_day_habit"
+  | "30_day_discipline"
+  | "30_day_gym"
+  | "30_day_no_zero"
+  | "21_day_reading"
+  | "90_day_transformation"
+  | "custom";
+
+export type DuoCompletionCriteria = "competitive" | "collaborative";
+
+export type DuoChallengeStatus =
+  | "pending_acceptance"
+  | "active"
+  | "declined"
+  | "completed"
+  | "cancelled";
+
+export type DuoCheckinStatus =
+  | "completed"
+  | "partially_completed"
+  | "missed"
+  | "not_submitted";
+
+export type DuoReactionEmoji = "🔥" | "👏" | "💪" | "🏆";
+
+export type DuoNotificationType =
+  | "friend_request"
+  | "challenge_invite"
+  | "challenge_accepted"
+  | "daily_reminder"
+  | "friend_target_completed"
+  | "duo_achievement"
+  | "challenge_completed";
+
+export interface DuoPublicProfile {
+  user_id: string;
+  pnc_username: string;
+  display_name: string;
+  avatar_url: string | null;
+  achievement_level: ProfileAchievementLevel;
+  invite_code: string;
+  updated_at: string;
+}
+
+export interface DuoFriendship {
+  id: string;
+  requester_id: string;
+  recipient_id: string;
+  status: DuoFriendshipStatus;
+  invite_code_used: string | null;
+  accepted_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DuoPrivacySettings {
+  id: string;
+  user_id: string;
+  share_discipline_score: boolean;
+  share_habits: boolean;
+  share_workouts: boolean;
+  share_goals: boolean;
+  share_checkins: boolean;
+  share_streak: boolean;
+  updated_at: string;
+}
+
+export interface DuoNotificationPreferences {
+  id: string;
+  user_id: string;
+  friend_requests: boolean;
+  challenge_invitations: boolean;
+  challenge_acceptance: boolean;
+  daily_checkin_reminders: boolean;
+  friend_target_completed: boolean;
+  new_achievements: boolean;
+  challenge_completion: boolean;
+  updated_at: string;
+}
+
+export interface DuoChallenge {
+  id: string;
+  creator_id: string;
+  partner_id: string;
+  template_key: DuoChallengeTemplateKey;
+  title: string;
+  description: string;
+  category: DuoChallengeCategory;
+  start_date: string;
+  end_date: string;
+  duration_days: number;
+  daily_targets: string[];
+  weekly_targets: string[];
+  completion_criteria: DuoCompletionCriteria;
+  status: DuoChallengeStatus;
+  creator_accepted: boolean;
+  partner_accepted: boolean;
+  accepted_at: string | null;
+  completed_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DuoDailyCheckin {
+  id: string;
+  challenge_id: string;
+  user_id: string;
+  checkin_date: string;
+  status: DuoCheckinStatus;
+  targets_completed: string[];
+  workout_completed: boolean;
+  learning_progress: string;
+  reflection: string;
+  motivational_message: string;
+  habits_completed_count: number;
+  tasks_completed_count: number;
+  discipline_score: number;
+  streak_days: number;
+  edited_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DuoCheckinAuditLog {
+  id: string;
+  checkin_id: string;
+  challenge_id: string;
+  user_id: string;
+  previous_status: DuoCheckinStatus | null;
+  new_status: DuoCheckinStatus;
+  previous_reflection: string | null;
+  new_reflection: string | null;
+  edit_reason: string;
+  edited_at: string;
+}
+
+export interface DuoDailyActivitySnapshot {
+  id: string;
+  user_id: string;
+  snapshot_date: string;
+  habits_completed: number;
+  habits_scheduled: number;
+  tasks_completed: number;
+  workouts_completed: number;
+  journal_logged: boolean;
+  weekly_goals_completed: number;
+  weekly_goals_total: number;
+  monthly_goals_completed: number;
+  monthly_goals_total: number;
+  challenge_90d_pct: number;
+  discipline_score: number;
+  streak_days: number;
+  updated_at: string;
+}
+
+export interface DuoActivityFeedItem {
+  id: string;
+  challenge_id: string | null;
+  actor_id: string;
+  partner_id: string;
+  event_type: string;
+  message: string;
+  created_at: string;
+}
+
+export interface DuoFeedReaction {
+  id: string;
+  feed_id: string;
+  user_id: string;
+  emoji: DuoReactionEmoji;
+  created_at: string;
+}
+
+export interface DuoNotification {
+  id: string;
+  user_id: string;
+  related_user_id: string | null;
+  challenge_id: string | null;
+  notif_type: DuoNotificationType;
+  title: string;
+  body: string;
+  read: boolean;
+  created_at: string;
+}
+
+export interface DuoAchievement {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  criteria_type: string;
+  criteria_value: number;
+  sort_order: number;
+}
+
+export interface DuoUserAchievement {
+  id: string;
+  user_id: string;
+  achievement_id: string;
+  challenge_id: string | null;
+  unlocked_at: string;
 }

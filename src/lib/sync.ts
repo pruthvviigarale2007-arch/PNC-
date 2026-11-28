@@ -6,6 +6,7 @@ import {
   calculateHabitStreaks,
 } from "@/lib/discipline";
 import { getAchievementProgress } from "@/lib/achievements";
+import { syncDuoDailySnapshot } from "@/lib/duo";
 import { LEVEL_ORDER, resolveProfileLevel } from "@/lib/levels";
 import type {
   Achievement,
@@ -249,6 +250,17 @@ export async function recalculateDisciplineAndAchievements(
           })
         );
       }
+    }
+
+    // Best-effort sync of privacy-safe Duo Challenge snapshot & level
+    try {
+      await syncDuoDailySnapshot(userId, scoreDate);
+      await supabase
+        .from("duo_public_profiles")
+        .update({ achievement_level: newLevel })
+        .eq("user_id", userId);
+    } catch {
+      // Ignore if Duo tables haven't been initialized yet
     }
 
     return { scoreResult: result, newlyUnlocked };

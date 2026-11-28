@@ -19,6 +19,7 @@ import { AchievementsPage } from "@/pages/AchievementsPage";
 import { AnalyticsPage } from "@/pages/AnalyticsPage";
 import { SettingsPage } from "@/pages/SettingsPage";
 import { YouTubeHubPage } from "@/pages/YouTubeHubPage";
+import { DuoChallengePage } from "@/pages/DuoChallengePage";
 import { FinanceDashboardPage } from "@/pages/finance/FinanceDashboardPage";
 import { FinanceTransactionsPage } from "@/pages/finance/FinanceTransactionsPage";
 import { FinanceBudgetsPage } from "@/pages/finance/FinanceBudgetsPage";
@@ -54,6 +55,7 @@ export function App() {
                 <Route path="/achievements" element={<AchievementsPage />} />
                 <Route path="/analytics" element={<AnalyticsPage />} />
                 <Route path="/youtube-hub" element={<YouTubeHubPage />} />
+                <Route path="/duo" element={<DuoChallengePage />} />
                 <Route path="/finance" element={<FinanceDashboardPage />} />
                 <Route
                   path="/finance/expenses"

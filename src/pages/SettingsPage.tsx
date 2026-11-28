@@ -146,6 +146,13 @@ export function SettingsPage() {
       "finance_subscriptions",
       "user_achievement_levels",
       "user_level_history",
+      "duo_public_profiles",
+      "duo_privacy_settings",
+      "duo_notification_preferences",
+      "duo_daily_checkins",
+      "duo_daily_activity_snapshots",
+      "duo_notifications",
+      "duo_user_achievements",
     ];
 
     const exportObj: Record<string, unknown> = {

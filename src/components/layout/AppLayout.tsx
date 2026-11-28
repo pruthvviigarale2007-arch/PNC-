@@ -26,6 +26,7 @@ import {
   ShieldCheck,
   StickyNote,
   Sun,
+  Swords,
   Target,
   Trophy,
   Wallet,
@@ -73,6 +74,10 @@ const NAV_GROUPS = [
     ],
   },
   {
+    label: "DUO CHALLENGE",
+    items: [{ to: "/duo", label: "Duo Challenge", icon: Swords }],
+  },
+  {
     label: "Finance",
     items: [
       { to: "/finance", label: "Finance Dashboard", icon: Wallet, end: true },
@@ -107,6 +112,7 @@ const ROUTE_TITLES: Record<string, string> = {
   "/achievements": "Achievements",
   "/analytics": "Analytics",
   "/youtube-hub": "YouTube Learning Hub",
+  "/duo": "Duo Challenge",
   "/finance": "Finance Dashboard",
   "/finance/expenses": "Expenses",
   "/finance/income": "Income",
