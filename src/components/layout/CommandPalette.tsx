@@ -2,16 +2,22 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Activity,
+  ArrowDownRight,
+  ArrowUpRight,
   BarChart3,
   BookOpen,
   Calendar,
   CalendarDays,
   CheckSquare,
   CornerDownLeft,
+  CreditCard,
   Dumbbell,
+  FileSpreadsheet,
   Flame,
   LayoutDashboard,
   Moon,
+  PieChart,
+  PiggyBank,
   PlaySquare,
   Repeat,
   Search,
@@ -21,6 +27,7 @@ import {
   Sun,
   Target,
   Trophy,
+  Wallet,
 } from "lucide-react";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAuth } from "@/contexts/AuthContext";
@@ -43,6 +50,14 @@ const COMMAND_ROUTES = [
   { to: "/achievements", label: "Achievements", group: "Navigate", icon: Trophy },
   { to: "/analytics", label: "Analytics", group: "Navigate", icon: BarChart3 },
   { to: "/youtube-hub", label: "YouTube Learning Hub", group: "Navigate", icon: PlaySquare },
+  { to: "/finance", label: "Finance Dashboard", group: "Finance", icon: Wallet },
+  { to: "/finance/expenses", label: "Finance: Expenses", group: "Finance", icon: ArrowUpRight },
+  { to: "/finance/income", label: "Finance: Income", group: "Finance", icon: ArrowDownRight },
+  { to: "/finance/budgets", label: "Finance: Budgets", group: "Finance", icon: PiggyBank },
+  { to: "/finance/savings", label: "Finance: Savings Goals", group: "Finance", icon: Target },
+  { to: "/finance/subscriptions", label: "Finance: Subscriptions", group: "Finance", icon: CreditCard },
+  { to: "/finance/analytics", label: "Finance: Analytics", group: "Finance", icon: PieChart },
+  { to: "/finance/reports", label: "Finance: Reports", group: "Finance", icon: FileSpreadsheet },
   { to: "/settings", label: "Settings", group: "Navigate", icon: Settings },
 ];
 

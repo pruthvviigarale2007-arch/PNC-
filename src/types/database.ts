@@ -476,3 +476,108 @@ export interface YouTubeLearningGoal {
   created_at: string;
   updated_at: string;
 }
+
+export type FinanceAccountType = "bank" | "cash" | "upi" | "credit_card" | "other";
+export type FinanceTransactionType = "income" | "expense";
+export type FinancePaymentMethod =
+  | "Cash"
+  | "UPI"
+  | "Debit card"
+  | "Credit card"
+  | "Bank transfer"
+  | "Other";
+export type FinanceBillingFrequency = "weekly" | "monthly" | "yearly";
+
+export interface FinanceAccount {
+  id: string;
+  user_id: string;
+  name: string;
+  account_type: FinanceAccountType;
+  currency: string;
+  opening_balance: number;
+  notes: string;
+  is_default: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface FinanceCategory {
+  id: string;
+  user_id: string;
+  name: string;
+  type: FinanceTransactionType;
+  is_default: boolean;
+  created_at: string;
+}
+
+export interface FinanceTransaction {
+  id: string;
+  user_id: string;
+  account_id: string | null;
+  transaction_type: FinanceTransactionType;
+  title: string;
+  amount: number;
+  category: string;
+  transaction_date: string;
+  payment_method: FinancePaymentMethod;
+  description: string;
+  notes: string;
+  currency: string;
+  client_request_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface FinanceBudget {
+  id: string;
+  user_id: string;
+  month: string;
+  category: string;
+  limit_amount: number;
+  currency: string;
+  notes: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface FinanceSavingsGoal {
+  id: string;
+  user_id: string;
+  title: string;
+  description: string;
+  target_amount: number;
+  current_amount: number;
+  deadline: string | null;
+  currency: string;
+  status: "active" | "completed";
+  created_at: string;
+  updated_at: string;
+}
+
+export interface FinanceSavingsTransaction {
+  id: string;
+  user_id: string;
+  goal_id: string;
+  entry_type: "deposit" | "withdrawal";
+  amount: number;
+  transaction_date: string;
+  notes: string;
+  linked_transaction_id: string | null;
+  created_at: string;
+}
+
+export interface FinanceSubscription {
+  id: string;
+  user_id: string;
+  name: string;
+  amount: number;
+  billing_frequency: FinanceBillingFrequency;
+  renewal_date: string;
+  category: string;
+  payment_method: FinancePaymentMethod;
+  status: "active" | "cancelled";
+  currency: string;
+  notes: string;
+  created_at: string;
+  updated_at: string;
+}

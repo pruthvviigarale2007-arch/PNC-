@@ -2,17 +2,23 @@ import { useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   Activity,
+  ArrowDownRight,
+  ArrowUpRight,
   BarChart3,
   BookOpen,
   Calendar,
   CalendarDays,
   CheckSquare,
   Command,
+  CreditCard,
   Dumbbell,
+  FileSpreadsheet,
   Flame,
   LayoutDashboard,
   Menu,
   Moon,
+  PieChart,
+  PiggyBank,
   PlaySquare,
   Repeat,
   Search,
@@ -22,6 +28,7 @@ import {
   Sun,
   Target,
   Trophy,
+  Wallet,
   X,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -62,6 +69,19 @@ const NAV_GROUPS = [
     ],
   },
   {
+    label: "Finance",
+    items: [
+      { to: "/finance", label: "Finance Dashboard", icon: Wallet, end: true },
+      { to: "/finance/expenses", label: "Expenses", icon: ArrowUpRight },
+      { to: "/finance/income", label: "Income", icon: ArrowDownRight },
+      { to: "/finance/budgets", label: "Budgets", icon: PiggyBank },
+      { to: "/finance/savings", label: "Savings Goals", icon: Target },
+      { to: "/finance/subscriptions", label: "Subscriptions", icon: CreditCard },
+      { to: "/finance/analytics", label: "Analytics", icon: PieChart },
+      { to: "/finance/reports", label: "Reports", icon: FileSpreadsheet },
+    ],
+  },
+  {
     label: "Account",
     items: [{ to: "/settings", label: "Settings", icon: Settings }],
   },
@@ -83,6 +103,14 @@ const ROUTE_TITLES: Record<string, string> = {
   "/achievements": "Achievements",
   "/analytics": "Analytics",
   "/youtube-hub": "YouTube Learning Hub",
+  "/finance": "Finance Dashboard",
+  "/finance/expenses": "Expenses",
+  "/finance/income": "Income",
+  "/finance/budgets": "Budgets",
+  "/finance/savings": "Savings Goals",
+  "/finance/subscriptions": "Subscriptions",
+  "/finance/analytics": "Financial Analytics",
+  "/finance/reports": "Financial Reports",
   "/settings": "Settings",
 };
 

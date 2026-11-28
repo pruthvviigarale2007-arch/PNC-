@@ -137,6 +137,13 @@ export function SettingsPage() {
       "saved_youtube_videos",
       "youtube_learning_history",
       "youtube_learning_goals",
+      "finance_accounts",
+      "finance_categories",
+      "finance_transactions",
+      "finance_budgets",
+      "finance_savings_goals",
+      "finance_savings_transactions",
+      "finance_subscriptions",
     ];
 
     const exportObj: Record<string, unknown> = {

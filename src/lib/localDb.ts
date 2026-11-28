@@ -431,6 +431,66 @@ function withDefaults(table: string, input: Row): Row {
         updated_at: now,
         ...base,
       };
+    case "finance_accounts":
+      return {
+        account_type: "bank",
+        currency: "INR",
+        opening_balance: 0,
+        notes: "",
+        is_default: false,
+        updated_at: now,
+        ...base,
+      };
+    case "finance_categories":
+      return {
+        is_default: false,
+        ...base,
+      };
+    case "finance_transactions":
+      return {
+        account_id: null,
+        payment_method: "UPI",
+        description: "",
+        notes: "",
+        currency: "INR",
+        client_request_id: null,
+        updated_at: now,
+        ...base,
+      };
+    case "finance_budgets":
+      return {
+        currency: "INR",
+        notes: "",
+        updated_at: now,
+        ...base,
+      };
+    case "finance_savings_goals":
+      return {
+        description: "",
+        current_amount: 0,
+        deadline: null,
+        currency: "INR",
+        status: "active",
+        updated_at: now,
+        ...base,
+      };
+    case "finance_savings_transactions":
+      return {
+        notes: "",
+        linked_transaction_id: null,
+        ...base,
+      };
+    case "finance_subscriptions":
+      return {
+        billing_frequency: "monthly",
+        category: "Subscriptions",
+        payment_method: "UPI",
+        status: "active",
+        currency: "INR",
+        notes: "",
+        updated_at: now,
+        ...base,
+      };
     default:
       return base;
   }
@@ -449,6 +509,9 @@ function cascadeDelete(table: string, deletedRows: Row[]) {
       { childTable: "challenge_objectives", fk: "challenge_id" },
       { childTable: "challenge_daily_checkins", fk: "challenge_id" },
       { childTable: "challenge_weekly_milestones", fk: "challenge_id" },
+    ],
+    finance_savings_goals: [
+      { childTable: "finance_savings_transactions", fk: "goal_id" },
     ],
   };
 

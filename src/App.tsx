@@ -19,6 +19,13 @@ import { AchievementsPage } from "@/pages/AchievementsPage";
 import { AnalyticsPage } from "@/pages/AnalyticsPage";
 import { SettingsPage } from "@/pages/SettingsPage";
 import { YouTubeHubPage } from "@/pages/YouTubeHubPage";
+import { FinanceDashboardPage } from "@/pages/finance/FinanceDashboardPage";
+import { FinanceTransactionsPage } from "@/pages/finance/FinanceTransactionsPage";
+import { FinanceBudgetsPage } from "@/pages/finance/FinanceBudgetsPage";
+import { FinanceSavingsPage } from "@/pages/finance/FinanceSavingsPage";
+import { FinanceSubscriptionsPage } from "@/pages/finance/FinanceSubscriptionsPage";
+import { FinanceAnalyticsPage } from "@/pages/finance/FinanceAnalyticsPage";
+import { FinanceReportsPage } from "@/pages/finance/FinanceReportsPage";
 
 export function App() {
   return (
@@ -47,6 +54,23 @@ export function App() {
                 <Route path="/achievements" element={<AchievementsPage />} />
                 <Route path="/analytics" element={<AnalyticsPage />} />
                 <Route path="/youtube-hub" element={<YouTubeHubPage />} />
+                <Route path="/finance" element={<FinanceDashboardPage />} />
+                <Route
+                  path="/finance/expenses"
+                  element={<FinanceTransactionsPage mode="expense" />}
+                />
+                <Route
+                  path="/finance/income"
+                  element={<FinanceTransactionsPage mode="income" />}
+                />
+                <Route path="/finance/budgets" element={<FinanceBudgetsPage />} />
+                <Route path="/finance/savings" element={<FinanceSavingsPage />} />
+                <Route
+                  path="/finance/subscriptions"
+                  element={<FinanceSubscriptionsPage />}
+                />
+                <Route path="/finance/analytics" element={<FinanceAnalyticsPage />} />
+                <Route path="/finance/reports" element={<FinanceReportsPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
               </Route>
             </Route>
