@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   Activity,
   ArrowDownRight,
@@ -33,7 +33,11 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "@/contexts/ThemeContext";
+import { fetchProfileReportStats } from "@/lib/levels";
+import type { ProfileAchievementLevel } from "@/types/database";
 import { CommandPalette } from "@/components/layout/CommandPalette";
+import { ProfileAvatar } from "@/components/profile/ProfileAvatar";
+import { ProfileReportModal } from "@/components/profile/ProfileReportModal";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
@@ -120,6 +124,58 @@ export function AppLayout() {
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [profileLevel, setProfileLevel] =
+    useState<ProfileAchievementLevel>("BEGINNER");
+  const [profileScore, setProfileScore] = useState<number>(0);
+  const [levelUpEvent, setLevelUpEvent] = useState<{
+    previousLevel: ProfileAchievementLevel;
+    newLevel: ProfileAchievementLevel;
+    score: number;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    fetchProfileReportStats(user.id).then((stats) => {
+      if (!active) return;
+      setProfileLevel(stats.levelProgress.currentLevel);
+      setProfileScore(stats.disciplineScore);
+    });
+
+    const onUpdated = (e: Event) => {
+      const detail = (
+        e as CustomEvent<{ level: ProfileAchievementLevel; score: number }>
+      ).detail;
+      if (detail) {
+        setProfileLevel(detail.level);
+        setProfileScore(detail.score);
+      }
+    };
+
+    const onLevelUp = (e: Event) => {
+      const detail = (
+        e as CustomEvent<{
+          previousLevel: ProfileAchievementLevel;
+          newLevel: ProfileAchievementLevel;
+          score: number;
+        }>
+      ).detail;
+      if (detail) {
+        setProfileLevel(detail.newLevel);
+        setProfileScore(detail.score);
+        setLevelUpEvent(detail);
+      }
+    };
+
+    window.addEventListener("pnc:profile-level-updated", onUpdated);
+    window.addEventListener("pnc:level-up", onLevelUp);
+    return () => {
+      active = false;
+      window.removeEventListener("pnc:profile-level-updated", onUpdated);
+      window.removeEventListener("pnc:level-up", onLevelUp);
+    };
+  }, [user]);
 
   const handleToggleTheme = async () => {
     const next = theme === "dark" ? "light" : "dark";
@@ -216,30 +272,22 @@ export function AppLayout() {
 
       {/* Profile Footer */}
       <div className="border-t border-border p-2.5">
-        <div className="flex items-center justify-between gap-2 rounded-md px-2 py-1.5">
-          <Link to="/settings" className="flex min-w-0 items-center gap-2 hover:opacity-80">
-            <div className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded bg-secondary text-[11px] font-medium text-foreground">
-              {profile?.avatar_url ? (
-                <img
-                  src={profile.avatar_url}
-                  alt={displayName}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                displayName[0]?.toUpperCase() || "P"
-              )}
-            </div>
-            <div className="min-w-0">
-              <p className="truncate text-xs font-medium text-foreground">
-                {displayName}
-              </p>
-            </div>
-          </Link>
+        <div className="flex items-center justify-between gap-2 rounded-md px-1 py-1">
+          <ProfileAvatar
+            displayName={displayName}
+            avatarUrl={profile?.avatar_url ?? null}
+            level={profileLevel}
+            score={profileScore}
+            onClick={() => {
+              setMobileOpen(false);
+              setReportOpen(true);
+            }}
+          />
 
           <Button
             variant="ghost"
             size="icon"
-            className="h-7 w-7 text-muted-foreground"
+            className="h-7 w-7 shrink-0 text-muted-foreground"
             onClick={handleToggleTheme}
             title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
           >
@@ -307,6 +355,22 @@ export function AppLayout() {
               <span>Command</span>
               <kbd className="font-mono text-[10px]">⌘K</kbd>
             </button>
+            <button
+              type="button"
+              onClick={() => setReportOpen(true)}
+              className="flex h-7 w-7 items-center justify-center overflow-hidden rounded border border-border bg-secondary text-[11px] font-semibold text-foreground lg:hidden"
+              aria-label="Open Achievement Report Card"
+            >
+              {profile?.avatar_url ? (
+                <img
+                  src={profile.avatar_url}
+                  alt={displayName}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                displayName[0]?.toUpperCase() || "P"
+              )}
+            </button>
             <Button
               variant="ghost"
               size="icon"
@@ -328,6 +392,12 @@ export function AppLayout() {
       </div>
 
       <CommandPalette open={cmdOpen} onOpenChange={setCmdOpen} />
+      <ProfileReportModal
+        open={reportOpen}
+        onClose={() => setReportOpen(false)}
+        levelUpEvent={levelUpEvent}
+        onDismissLevelUp={() => setLevelUpEvent(null)}
+      />
     </div>
   );
 }

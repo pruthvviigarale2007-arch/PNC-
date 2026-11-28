@@ -95,3 +95,117 @@
 ::-webkit-scrollbar-thumb:hover {
   background: hsl(var(--muted-foreground) / 0.45);
 }
+
+/* ============================================================================
+   PNC PROFILE ACHIEVEMENT LEVEL FLAME & PARTICLE ANIMATIONS
+   ============================================================================ */
+@keyframes pnc-flame-flicker {
+  0%, 100% {
+    transform: translateY(0) scaleY(1) scaleX(1);
+    opacity: 0.85;
+  }
+  25% {
+    transform: translateY(-2px) scaleY(1.08) scaleX(0.97);
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(-1px) scaleY(0.95) scaleX(1.03);
+    opacity: 0.78;
+  }
+  75% {
+    transform: translateY(-3px) scaleY(1.12) scaleX(0.98);
+    opacity: 0.96;
+  }
+}
+
+@keyframes pnc-flame-wave {
+  0% {
+    transform: translateX(0%) scaleY(1);
+  }
+  50% {
+    transform: translateX(-6%) scaleY(1.08);
+  }
+  100% {
+    transform: translateX(0%) scaleY(1);
+  }
+}
+
+@keyframes pnc-aura-pulse {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.015);
+  }
+}
+
+@keyframes pnc-ember-rise {
+  0% {
+    transform: translateY(0) translateX(0) scale(0.9);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.95;
+  }
+  80% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(-48px) translateX(var(--ember-drift, 6px)) scale(0.25);
+    opacity: 0;
+  }
+}
+
+@keyframes pnc-modal-enter {
+  0% {
+    opacity: 0;
+    transform: scale(0.94) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.pnc-animate-flame {
+  animation: pnc-flame-flicker 2.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.pnc-animate-flame-fast {
+  animation: pnc-flame-flicker 1.7s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.pnc-animate-wave {
+  animation: pnc-flame-wave 4s ease-in-out infinite;
+  will-change: transform;
+}
+
+.pnc-animate-aura {
+  animation: pnc-aura-pulse 3s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.pnc-animate-ember {
+  animation: pnc-ember-rise var(--ember-duration, 2.6s) ease-out infinite;
+  animation-delay: var(--ember-delay, 0s);
+  will-change: transform, opacity;
+}
+
+.pnc-animate-modal {
+  animation: pnc-modal-enter 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pnc-animate-flame,
+  .pnc-animate-flame-fast,
+  .pnc-animate-wave,
+  .pnc-animate-aura,
+  .pnc-animate-ember,
+  .pnc-animate-modal {
+    animation: none !important;
+  }
+}

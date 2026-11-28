@@ -6,6 +6,7 @@ import {
   calculateHabitStreaks,
 } from "@/lib/discipline";
 import { getAchievementProgress } from "@/lib/achievements";
+import { LEVEL_ORDER, resolveProfileLevel } from "@/lib/levels";
 import type {
   Achievement,
   Goal,
@@ -13,9 +14,11 @@ import type {
   HabitCompletion,
   JournalEntry,
   NoZeroDay,
+  ProfileAchievementLevel,
   Task,
   TransformationChallenge,
   UserAchievement,
+  UserAchievementLevel,
   WorkoutRoutine,
   WorkoutSession,
 } from "@/types/database";
@@ -169,6 +172,83 @@ export async function recalculateDisciplineAndAchievements(
       toast.success(`Achievement Unlocked: ${unlocked.title}`, {
         description: unlocked.description,
       });
+    }
+
+    // Sync Profile Achievement Level (BEGINNER / WARRIOR / ELITE / LEGEND)
+    const levelSummary = resolveProfileLevel(result.totalScore);
+    const newLevel = levelSummary.currentLevel;
+
+    const { data: existingLevelData } = await supabase
+      .from("user_achievement_levels")
+      .select("*")
+      .eq("user_id", userId)
+      .maybeSingle();
+
+    const existingLevelRow = (existingLevelData as UserAchievementLevel | null) ?? null;
+    const prevLevel: ProfileAchievementLevel =
+      existingLevelRow?.current_level ?? "BEGINNER";
+    const prevHighest: ProfileAchievementLevel =
+      existingLevelRow?.highest_level ?? "BEGINNER";
+    const prevCelebrated: ProfileAchievementLevel =
+      existingLevelRow?.celebrated_level ?? "BEGINNER";
+
+    const nextHighest: ProfileAchievementLevel =
+      LEVEL_ORDER[newLevel] > LEVEL_ORDER[prevHighest] ? newLevel : prevHighest;
+    const shouldCelebrate =
+      LEVEL_ORDER[newLevel] > LEVEL_ORDER[prevCelebrated];
+    const nextCelebrated: ProfileAchievementLevel = shouldCelebrate
+      ? newLevel
+      : prevCelebrated;
+
+    const levelChanged = !existingLevelRow || prevLevel !== newLevel;
+    const scoreChanged =
+      !existingLevelRow ||
+      Math.abs(Number(existingLevelRow.current_score) - result.totalScore) >= 0.1;
+
+    if (levelChanged || scoreChanged || shouldCelebrate) {
+      await supabase.from("user_achievement_levels").upsert(
+        {
+          user_id: userId,
+          current_level: newLevel,
+          highest_level: nextHighest,
+          celebrated_level: nextCelebrated,
+          current_score: result.totalScore,
+          previous_level: levelChanged ? prevLevel : existingLevelRow?.previous_level ?? null,
+          achieved_at: levelChanged
+            ? new Date().toISOString()
+            : existingLevelRow?.achieved_at ?? new Date().toISOString(),
+        },
+        { onConflict: "user_id" }
+      );
+    }
+
+    if (existingLevelRow && prevLevel !== newLevel) {
+      await supabase.from("user_level_history").insert({
+        user_id: userId,
+        previous_level: prevLevel,
+        new_level: newLevel,
+        score_at_change: result.totalScore,
+      });
+    }
+
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(
+        new CustomEvent("pnc:profile-level-updated", {
+          detail: { level: newLevel, score: result.totalScore },
+        })
+      );
+
+      if (shouldCelebrate) {
+        window.dispatchEvent(
+          new CustomEvent("pnc:level-up", {
+            detail: {
+              previousLevel: prevLevel,
+              newLevel,
+              score: result.totalScore,
+            },
+          })
+        );
+      }
     }
 
     return { scoreResult: result, newlyUnlocked };

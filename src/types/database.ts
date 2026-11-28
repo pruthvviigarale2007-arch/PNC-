@@ -581,3 +581,30 @@ export interface FinanceSubscription {
   created_at: string;
   updated_at: string;
 }
+
+export type ProfileAchievementLevel =
+  | "BEGINNER"
+  | "WARRIOR"
+  | "ELITE"
+  | "LEGEND";
+
+export interface UserAchievementLevel {
+  id: string;
+  user_id: string;
+  current_level: ProfileAchievementLevel;
+  highest_level: ProfileAchievementLevel;
+  celebrated_level: ProfileAchievementLevel;
+  current_score: number;
+  previous_level: ProfileAchievementLevel | null;
+  achieved_at: string;
+  updated_at: string;
+}
+
+export interface UserLevelHistory {
+  id: string;
+  user_id: string;
+  previous_level: ProfileAchievementLevel;
+  new_level: ProfileAchievementLevel;
+  score_at_change: number;
+  achieved_at: string;
+}

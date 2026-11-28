@@ -491,6 +491,22 @@ function withDefaults(table: string, input: Row): Row {
         updated_at: now,
         ...base,
       };
+    case "user_achievement_levels":
+      return {
+        current_level: "BEGINNER",
+        highest_level: "BEGINNER",
+        celebrated_level: "BEGINNER",
+        current_score: 0,
+        previous_level: null,
+        achieved_at: now,
+        updated_at: now,
+        ...base,
+      };
+    case "user_level_history":
+      return {
+        achieved_at: now,
+        ...base,
+      };
     default:
       return base;
   }

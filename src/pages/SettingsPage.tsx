@@ -144,6 +144,8 @@ export function SettingsPage() {
       "finance_savings_goals",
       "finance_savings_transactions",
       "finance_subscriptions",
+      "user_achievement_levels",
+      "user_level_history",
     ];
 
     const exportObj: Record<string, unknown> = {
